@@ -227,7 +227,7 @@ task2 := func(v interface{}) (r interface{}, err error) {
 	return v.(int) * 2, nil
 }
 
-f := promise.Start(task1).Pipe(task2)
+f, _ := promise.Start(task1).Pipe(task2)
 r, err := f.Get()   //return 20
 ```
 
