@@ -260,6 +260,7 @@ func (this *Future) Pipe(callbacks ...interface{}) (result *Future, ok bool) {
 			} else if r.Typ == RESULT_FAILURE && len(cs) > 1 && cs[1] != nil {
 				result = (cs[1](r.Result))
 			}
+			break
 		} else {
 			newPipe := &pipe{}
 			newPipe.pipeDoneTask = cs[0]

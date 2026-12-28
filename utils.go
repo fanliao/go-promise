@@ -155,8 +155,10 @@ func startPipe(r *PromiseResult, pipeTask func(v interface{}) *Future, pipePromi
 		}).OnFailure(func(v interface{}) {
 			pipePromise.Reject(getError(v))
 		})
+	} else {
+		// With no matching callback, pass the original result down the pipe.
+		pipePromise.setResult(r)
 	}
-
 }
 
 func getFutureReturnVal(r *PromiseResult) (interface{}, error) {
