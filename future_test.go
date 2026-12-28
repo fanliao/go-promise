@@ -901,3 +901,25 @@ func shouldSlicesReSame(actual interface{}, expected ...interface{}) string {
 	}
 	return ""
 }
+
+func TestPipeWithoutFailureHandler(t *testing.T) {
+	want := errors.New("task failed")
+	for _, rejectedFirst := range []bool{false, true} {
+		p := NewPromise()
+		if rejectedFirst {
+			p.Reject(want)
+		}
+		next, ok := p.Pipe(func(v interface{}) (interface{}, error) {
+			return v, nil
+		})
+		if !ok {
+			t.Fatal("Pipe rejected a success callback")
+		}
+		if !rejectedFirst {
+			p.Reject(want)
+		}
+		if _, err, timeout := next.GetOrTimeout(500); timeout || err != want {
+			t.Errorf("rejectedFirst=%t: got error %v, timeout %t, want original error", rejectedFirst, err, timeout)
+		}
+	}
+}
